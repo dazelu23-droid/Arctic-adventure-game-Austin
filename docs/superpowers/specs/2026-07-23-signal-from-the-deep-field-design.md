@@ -20,7 +20,7 @@ start, middle, and ending.
 
 - **Engine:** Godot 4, GDScript (no C#)
 - **Perspective:** 3D first-person (`CharacterBody3D` player, mouse-look camera, WASD)
-- **Art:** Greybox/primitives — Godot built-in shapes plus free CC0 assets where convenient. Focus stays on mechanics and dialogue, not art production.
+- **Art:** Greybox/primitives for the environment and puzzle objects. NPCs use a placeholder humanoid mesh (`assets/models/medieval_civilian_3.glb`, user-supplied) shared by both the Researcher and the Operator for now — it's a stylistic mismatch for an arctic station, but stands in for "a person" until replaced with setting-appropriate models later. Focus stays on mechanics and dialogue, not art production.
 - **NPC dialogue:** Local LLM via [Ollama](https://ollama.com), model `llama3.1:8b-instruct` (fallback: `qwen2.5:7b-instruct`), called over Ollama's local HTTP API (`http://localhost:11434/api/chat`)
 - **Project location:** `~/signal-from-the-deep-field`, own git repository
 
@@ -48,6 +48,9 @@ no inventory/key-item system required.
 ```
 signal-from-the-deep-field/
   project.godot
+  assets/
+    models/
+      medieval_civilian_3.glb  # placeholder humanoid mesh, both NPCs
   scenes/
     station.tscn
     player/player.tscn
@@ -194,5 +197,5 @@ deterministic) — validation is manual playtest:
 - Combat, enemy AI, or any threat beyond the scripted escape beat
 - Inventory system / key items beyond simple boolean flags
 - Save/load system
-- Non-greybox art, custom models, or voice acting
+- Non-greybox art beyond the one placeholder NPC mesh, custom modeling, or voice acting
 - Cloud/remote LLM fallback — Ollama must be running locally
