@@ -4,13 +4,14 @@
 
 **Goal:** Build the small, complete first-person adventure game described in `docs/superpowers/specs/2026-07-23-signal-from-the-deep-field-design.md` — one station scene, two Ollama-backed NPCs, three escalating logic puzzles, and a reveal + escape ending.
 
-**Architecture:** Godot 4.3 project in GDScript. Two autoload singletons (`GameState` for shared boolean progress flags, `OllamaClient` for the local-LLM HTTP calls) sit underneath everything else. Puzzles and NPCs are self-contained scene+script pairs that only touch the rest of the game through `GameState` flags and signals — nothing reaches into another puzzle's or NPC's internals directly.
+**Architecture:** Godot 4.7 project in GDScript. Two autoload singletons (`GameState` for shared boolean progress flags, `OllamaClient` for the local-LLM HTTP calls) sit underneath everything else. Puzzles and NPCs are self-contained scene+script pairs that only touch the rest of the game through `GameState` flags and signals — nothing reaches into another puzzle's or NPC's internals directly.
 
-**Tech Stack:** Godot 4.3 (stable), GDScript, GUT (Godot Unit Test addon) for automated tests, Ollama (`llama3.1:8b-instruct`) via its local REST API, the `godot-ai` MCP server already available in this environment for editor-side operations.
+**Tech Stack:** Godot 4.7 (stable), GDScript, GUT (Godot Unit Test addon) for automated tests, Ollama (`llama3.1:8b-instruct`) via its local REST API, the `godot-ai` MCP server already available in this environment for editor-side operations.
 
 ## Global Constraints
 
-- Engine: Godot **4.3 stable**, GDScript only — no C#.
+- Engine: Godot **4.7 stable**, GDScript only — no C#.
+- `winget` is disabled by Group Policy on this machine — do not use it for anything. Install Godot and Ollama via direct download instead (see Task 1).
 - Perspective: 3D first-person (`CharacterBody3D` player, mouse-look camera, WASD movement).
 - Art: greybox/primitives for environment and puzzle objects. Both NPCs use the placeholder mesh `res://assets/models/medieval_civilian_3.glb` (already committed).
 - NPC dialogue model: `llama3.1:8b-instruct` (fallback `qwen2.5:7b-instruct`), called via `http://localhost:11434/api/chat`.
@@ -29,21 +30,25 @@
 **Interfaces:**
 - Produces: `tools/godot.ps1` — a PowerShell wrapper that resolves the installed Godot executable and forwards all arguments and the exit code. Every later task that runs Godot headlessly (tests, smoke checks) calls it as `powershell -File tools/godot.ps1 <args>`.
 
-- [ ] **Step 1: Install Godot 4.3**
+- [ ] **Step 1: Place the Godot 4.7 executable in a stable location**
 
-Run:
+`winget` is disabled by Group Policy on this machine, so Godot is not installed via a package manager. A portable executable, `Godot_v4.7.1-stable_win64.exe`, already exists in `C:\Users\Oit-student\Downloads`. Move it (don't copy — avoid leaving two copies) to a stable per-user location outside the repo:
+
 ```powershell
-winget install --id GodotEngine.Godot -e --source winget --accept-package-agreements --accept-source-agreements
+New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\Programs\Godot" | Out-Null
+Move-Item "C:\Users\Oit-student\Downloads\Godot_v4.7.1-stable_win64.exe" "$env:LOCALAPPDATA\Programs\Godot\Godot_v4.7.1-stable_win64.exe" -Force
 ```
-Expected: installer completes, exit code 0.
+Expected: the file exists at `$env:LOCALAPPDATA\Programs\Godot\Godot_v4.7.1-stable_win64.exe` and no longer in Downloads.
 
-- [ ] **Step 2: Install Ollama**
+- [ ] **Step 2: Install Ollama via direct download**
 
-Run:
+Download the official Windows installer directly from ollama.com (not winget) and run it:
+
 ```powershell
-winget install --id Ollama.Ollama -e --source winget --accept-package-agreements --accept-source-agreements
+Invoke-WebRequest -Uri "https://ollama.com/download/OllamaSetup.exe" -OutFile "$env:TEMP\OllamaSetup.exe"
+Start-Process -FilePath "$env:TEMP\OllamaSetup.exe" -ArgumentList "/VERYSILENT /NORESTART" -Wait
 ```
-Expected: installer completes, exit code 0.
+Expected: the process exits without error and `Get-Command ollama` resolves afterward (the installer adds it to PATH and starts the background service). If the installer opens an interactive window instead of installing silently (the `/VERYSILENT` flag isn't guaranteed to be honored by every installer build), stop and report back — ask the user to run `$env:TEMP\OllamaSetup.exe` themselves via the `!` prefix in chat, then continue once `Get-Command ollama` succeeds.
 
 - [ ] **Step 3: Pull the NPC dialogue model**
 
@@ -63,6 +68,8 @@ param([Parameter(ValueFromRemainingArguments=$true)] $Args)
 function Resolve-Godot {
     $cmd = Get-Command godot -ErrorAction SilentlyContinue
     if ($cmd) { return $cmd.Source }
+    $stable = Get-ChildItem "$env:LOCALAPPDATA\Programs\Godot" -Filter "Godot*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($stable) { return $stable.FullName }
     $linked = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Links" -Filter "Godot*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($linked) { return $linked.FullName }
     throw "Godot executable not found. Re-run Task 1 Step 1."
@@ -79,7 +86,7 @@ Run:
 ```powershell
 powershell -File tools/godot.ps1 --version
 ```
-Expected: prints a version string starting with `4.3`.
+Expected: prints a version string starting with `4.7`.
 
 - [ ] **Step 6: Verify Ollama serves the model over HTTP**
 
@@ -107,11 +114,11 @@ git commit -m "Add Godot launcher wrapper for headless CLI use"
 - Modify: `.gitignore`
 
 **Interfaces:**
-- Produces: a loadable Godot 4.3 project at the repo root, with input actions `move_forward` (W), `move_back` (S), `move_left` (A), `move_right` (D), `interact` (E) registered, `run/main_scene` set to `res://scenes/station.tscn`, and the GUT plugin enabled so later tasks can add `tests/*.gd` files and run them.
+- Produces: a loadable Godot 4.7 project at the repo root, with input actions `move_forward` (W), `move_back` (S), `move_left` (A), `move_right` (D), `interact` (E) registered, `run/main_scene` set to `res://scenes/station.tscn`, and the GUT plugin enabled so later tasks can add `tests/*.gd` files and run them.
 
 - [ ] **Step 1: Create the Godot project**
 
-Use `mcp__godot-ai__project_manage` (fetch its schema via `ToolSearch("select:project_manage")` first) to create a new Godot 4.3 project named "Signal from the Deep Field" at `C:\Users\Oit-student\signal-from-the-deep-field`, GDScript as the scripting language, Forward+ renderer.
+Use `mcp__godot-ai__project_manage` (fetch its schema via `ToolSearch("select:project_manage")` first) to create a new Godot 4.7 project named "Signal from the Deep Field" at the worktree root, GDScript as the scripting language, Forward+ renderer.
 
 Expected: `project.godot` exists at the repo root and `mcp__godot-ai__editor_state` reports the project as open/ready.
 
