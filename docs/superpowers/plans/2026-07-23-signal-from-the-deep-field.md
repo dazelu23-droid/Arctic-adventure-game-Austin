@@ -780,7 +780,7 @@ git commit -m "Add NPC dialogue controller and chat UI"
 
 **Interfaces:**
 - Consumes: `interactable.gd` (Task 6), `npc_dialogue.gd` (Task 7), `ui/dialogue_box.tscn` (Task 7), `res://assets/models/medieval_civilian_3.glb`.
-- Produces: an NPC instance that other tasks (Task 12, station assembly) place in the common room.
+- Produces: an NPC instance that other tasks (Task 13, station assembly) place in the common room.
 
 - [ ] **Step 1: Build the scene**
 
@@ -798,7 +798,7 @@ Use `mcp__godot-ai__scene_manage` / `mcp__godot-ai__node_create` to build `res:/
 
 - [ ] **Step 2: Wire interaction to the dialogue box**
 
-Use `mcp__godot-ai__signal_manage` to connect `Researcher/InteractionArea.interacted` to a small connector — either an inline script on `Researcher` root or a direct connection that calls the scene-tree-global `DialogueBox.open_for(researcher_dialogue_controller)`. (The `DialogueBox` instance itself is added once to `station.tscn` in Task 12; for now, verify the `interacted` signal fires.)
+Use `mcp__godot-ai__signal_manage` to connect `Researcher/InteractionArea.interacted` to a small connector — either an inline script on `Researcher` root or a direct connection that calls the scene-tree-global `DialogueBox.open_for(researcher_dialogue_controller)`. (The `DialogueBox` instance itself is added once to `station.tscn` in Task 13; for now, verify the `interacted` signal fires.)
 
 - [ ] **Step 3: Manual playtest**
 
@@ -836,11 +836,13 @@ Use `mcp__godot-ai__scene_manage` / `mcp__godot-ai__node_create` to build `res:/
       You are Hansen, the station's radio and communications operator. You are blunt, practical, and proud of your equipment, and you're the person who actually knows how to tune the radio rig — if the player seems stuck on the dial, you're willing to give a small technical hint. You are cagey and evasive about the archive room and change the subject if pushed about it, unless 'archive_unlocked' appears in the facts below, in which case you speak about it plainly, if grudgingly. Once 'signal_decoded' appears in the facts below, you become visibly unsettled, short-tempered, and start talking about leaving.
       ```
 
-- [ ] **Step 2: Wire interaction, same pattern as Task 8 Step 2.**
+- [ ] **Step 2: Wire interaction to the dialogue box**
+
+Use `mcp__godot-ai__signal_manage` to connect `Operator/InteractionArea.interacted` to a small connector — either an inline script on `Operator` root or a direct connection that calls the scene-tree-global `DialogueBox.open_for(operator_dialogue_controller)`. (The `DialogueBox` instance itself is added once to `station.tscn` in Task 13; for now, verify the `interacted` signal fires.)
 
 - [ ] **Step 3: Manual playtest**
 
-Same setup as Task 8 Step 3, substituting Operator. Ask "How do I use the radio?" and confirm Hansen offers a tuning hint. Ask about the archive room and confirm evasion before any flags are set.
+Instance `operator.tscn` alone in a scratch test scene alongside `player.tscn` and `dialogue_box.tscn`. Run the project. Expected: walking into range shows "[E] Talk to Hansen"; pressing E opens the dialogue box. Ask "How do I use the radio?" and confirm Hansen offers a tuning hint. Ask about the archive room and confirm evasion before any flags are set.
 
 - [ ] **Step 4: Commit**
 
@@ -860,7 +862,7 @@ git commit -m "Add Operator NPC scene with Ollama-backed dialogue"
 
 **Interfaces:**
 - Consumes: `GameState.set_flag` (Task 3), `interactable.gd` (Task 6).
-- Produces: `signal solved`, `func set_frequency(value: float) -> void`, `func is_locked_in() -> bool`, `func lock_in() -> void`. Sets `GameState` flag `"radio_tuned"` on success. Task 12 listens for `solved` to reveal the signal fragment.
+- Produces: `signal solved`, `func set_frequency(value: float) -> void`, `func is_locked_in() -> bool`, `func lock_in() -> void`. Sets `GameState` flag `"radio_tuned"` on success. Task 13 listens for `solved` to reveal the signal fragment.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -971,7 +973,7 @@ git commit -m "Add radio tuning puzzle"
 
 **Interfaces:**
 - Consumes: `GameState.set_flag` (Task 3), `interactable.gd` (Task 6).
-- Produces: `signal solved`, `func check_code(input_code: String) -> bool`, `func submit_code(input_code: String) -> void`. Sets `GameState` flag `"archive_unlocked"` on success. Task 12 wires the archive room door's `locked` state to this flag.
+- Produces: `signal solved`, `func check_code(input_code: String) -> bool`, `func submit_code(input_code: String) -> void`. Sets `GameState` flag `"archive_unlocked"` on success. Task 13 wires the archive room door's `locked` state to this flag.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -1067,7 +1069,7 @@ git commit -m "Add archive deduction puzzle"
 
 **Interfaces:**
 - Consumes: `GameState.set_flag` (Task 3), `interactable.gd` (Task 6).
-- Produces: `signal solved`, `func decode(mapping: Dictionary) -> String`, `func check_decoded(mapping: Dictionary) -> bool`, `func submit(mapping: Dictionary) -> void`. Sets `GameState` flag `"signal_decoded"` on success. Task 13 listens for this flag to trigger the ending.
+- Produces: `signal solved`, `func decode(mapping: Dictionary) -> String`, `func check_decoded(mapping: Dictionary) -> bool`, `func submit(mapping: Dictionary) -> void`. Sets `GameState` flag `"signal_decoded"` on success. Task 13 wires the `flag_changed` listener and Task 14 uses it to trigger the ending.
 
 - [ ] **Step 1: Write the failing tests**
 
