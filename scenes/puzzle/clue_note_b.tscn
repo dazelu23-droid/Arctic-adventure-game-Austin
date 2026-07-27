@@ -1,0 +1,5 @@
+[gd_scene format=3]
+
+[node name="ClueNoteB" type="Label3D"]
+billboard = 1
+text = "The old logbook always started counting from 7, never 1."

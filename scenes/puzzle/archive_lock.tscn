@@ -1,0 +1,61 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/archive_lock.gd" id="1_lock"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="2_interactable"]
+[ext_resource type="PackedScene" path="res://ui/interact_prompt.tscn" id="3_prompt"]
+[ext_resource type="Script" path="res://scripts/archive_puzzle.gd" id="4_puzzle"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_door"]
+size = Vector3(1.2, 2.2, 0.15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_door"]
+size = Vector3(1.2, 2.2, 0.15)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_lock"]
+radius = 2.0
+
+[node name="ArchiveLock" type="StaticBody3D"]
+script = ExtResource("1_lock")
+
+[node name="DoorMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("BoxMesh_door")
+
+[node name="DoorCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape3D_door")
+
+[node name="InteractionArea" type="Area3D" parent="."]
+prompt_text = "Use keypad"
+script = ExtResource("2_interactable")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea"]
+shape = SubResource("SphereShape3D_lock")
+
+[node name="InteractPrompt" parent="." instance=ExtResource("3_prompt")]
+
+[node name="PuzzleLogic" type="Node" parent="."]
+script = ExtResource("4_puzzle")
+
+[node name="KeypadUI" type="Control" parent="."]
+visible = false
+anchor_left = 0.35
+anchor_top = 0.35
+anchor_right = 0.65
+anchor_bottom = 0.55
+
+[node name="CodeInput" type="LineEdit" parent="KeypadUI"]
+anchor_left = 0.05
+anchor_top = 0.1
+anchor_right = 0.95
+anchor_bottom = 0.5
+max_length = 4
+
+[node name="EnterButton" type="Button" parent="KeypadUI"]
+anchor_left = 0.3
+anchor_top = 0.6
+anchor_right = 0.7
+anchor_bottom = 0.95
+text = "Enter"
+
+[connection signal="pressed" from="KeypadUI/EnterButton" to="." method="_on_enter_pressed"]
