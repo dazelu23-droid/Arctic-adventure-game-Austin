@@ -6,7 +6,7 @@
 
 **Architecture:** Godot 4.7 project in GDScript. Two autoload singletons (`GameState` for shared boolean progress flags, `OllamaClient` for the local-LLM HTTP calls) sit underneath everything else. Puzzles and NPCs are self-contained scene+script pairs that only touch the rest of the game through `GameState` flags and signals — nothing reaches into another puzzle's or NPC's internals directly.
 
-**Tech Stack:** Godot 4.7 (stable), GDScript, GUT (Godot Unit Test addon) for automated tests, Ollama (`llama3.1:8b-instruct`) via its local REST API, the `godot-ai` MCP server already available in this environment for editor-side operations.
+**Tech Stack:** Godot 4.7 (stable), GDScript, GUT (Godot Unit Test addon) for automated tests, Ollama (`llama3.1:8b`) via its local REST API, the `godot-ai` MCP server already available in this environment for editor-side operations.
 
 ## Global Constraints
 
@@ -14,7 +14,7 @@
 - `winget` is disabled by Group Policy on this machine — do not use it for anything. Install Godot and Ollama via direct download instead (see Task 1).
 - Perspective: 3D first-person (`CharacterBody3D` player, mouse-look camera, WASD movement).
 - Art: greybox/primitives for environment and puzzle objects. Both NPCs use the placeholder mesh `res://assets/models/medieval_civilian_3.glb` (already committed).
-- NPC dialogue model: `llama3.1:8b-instruct` (fallback `qwen2.5:7b-instruct`), called via `http://localhost:11434/api/chat`.
+- NPC dialogue model: `llama3.1:8b` (fallback `qwen2.5:7b-instruct`), called via `http://localhost:11434/api/chat`.
 - Project root: `C:\Users\Oit-student\signal-from-the-deep-field` (git repo already initialized, 2 commits so far: design doc, placeholder model).
 - No combat/enemy AI beyond the scripted escape beat. No inventory/key-item system beyond boolean flags. No save/load system. No cloud/remote LLM fallback.
 - **Tooling note:** this plan uses the `godot-ai` MCP server (already available in this environment) for Godot-editor-side operations — creating the project, registering autoloads and input actions, building scene node trees, running the project, and taking screenshots. Those tool schemas are deferred; call `ToolSearch("select:<tool_name>")` before first use of each one. Where a step says "use `mcp__godot-ai__X`", the intent, target path/node, and expected outcome given in that step are fixed — the exact call shape comes from the tool's fetched schema. Everything else (GDScript file contents, test code, exact values) is written out in full below and must be used as-is.
@@ -54,9 +54,9 @@ Expected: the process exits without error and `Get-Command ollama` resolves afte
 
 Run:
 ```powershell
-ollama pull llama3.1:8b-instruct
+ollama pull llama3.1:8b
 ```
-Expected: download completes; `ollama list` includes `llama3.1:8b-instruct`.
+Expected: download completes; `ollama list` includes `llama3.1:8b`.
 
 - [ ] **Step 4: Write the Godot launcher wrapper**
 
@@ -92,7 +92,7 @@ Expected: prints a version string starting with `4.7`.
 
 Run:
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:11434/api/chat" -Method Post -ContentType "application/json" -Body '{"model":"llama3.1:8b-instruct","messages":[{"role":"user","content":"Say hello in five words or fewer."}],"stream":false}'
+Invoke-RestMethod -Uri "http://localhost:11434/api/chat" -Method Post -ContentType "application/json" -Body '{"model":"llama3.1:8b","messages":[{"role":"user","content":"Say hello in five words or fewer."}],"stream":false}'
 ```
 Expected: a JSON object with a `message.content` field containing text. If it fails to connect, run `ollama serve` in a separate terminal first, then retry.
 
@@ -362,7 +362,7 @@ Create `autoload/ollama_client.gd`:
 extends Node
 
 const OLLAMA_URL := "http://localhost:11434/api/chat"
-const MODEL_NAME := "llama3.1:8b-instruct"
+const MODEL_NAME := "llama3.1:8b"
 
 var http_request: HTTPRequest
 

@@ -1,7 +1,7 @@
 extends Node
 
 const OLLAMA_URL := "http://localhost:11434/api/chat"
-const MODEL_NAME := "llama3.1:8b-instruct"
+const MODEL_NAME := "llama3.1:8b"
 
 var http_request: HTTPRequest
 
