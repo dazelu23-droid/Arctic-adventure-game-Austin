@@ -1,0 +1,5 @@
+[gd_scene format=3]
+
+[node name="CipherKeyDocument" type="Label3D"]
+billboard = 1
+text = "L=I  F=T  Q=W  Z=A  N=K  V=E  J=S"
