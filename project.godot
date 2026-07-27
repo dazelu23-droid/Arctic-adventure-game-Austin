@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.7")
 [autoload]
 
 GameState="*res://autoload/game_state.gd"
+OllamaClient="*res://autoload/ollama_client.gd"
 
 [editor_plugins]
 
