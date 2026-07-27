@@ -1,0 +1,29 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/medieval_civilian_3.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="2_interactable"]
+[ext_resource type="PackedScene" path="res://ui/interact_prompt.tscn" id="3_prompt"]
+[ext_resource type="Script" path="res://scripts/npc_dialogue.gd" id="4_dialogue"]
+[ext_resource type="Script" path="res://scenes/npc/npc_dialogue_connector.gd" id="5_connector"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_operator"]
+radius = 2.0
+
+[node name="Operator" type="Node3D"]
+script = ExtResource("5_connector")
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="InteractionArea" type="Area3D" parent="."]
+script = ExtResource("2_interactable")
+prompt_text = "Talk to Hansen"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea"]
+shape = SubResource("SphereShape3D_operator")
+
+[node name="InteractPrompt" parent="." instance=ExtResource("3_prompt")]
+
+[node name="DialogueController" type="Node" parent="."]
+script = ExtResource("4_dialogue")
+npc_name = "Hansen"
+base_persona = "You are Hansen, the station's radio and communications operator. You are blunt, practical, and proud of your equipment, and you're the person who actually knows how to tune the radio rig — if the player seems stuck on the dial, you're willing to give a small technical hint. You are cagey and evasive about the archive room and change the subject if pushed about it, unless 'archive_unlocked' appears in the facts below, in which case you speak about it plainly, if grudgingly. Once 'signal_decoded' appears in the facts below, you become visibly unsettled, short-tempered, and start talking about leaving."
