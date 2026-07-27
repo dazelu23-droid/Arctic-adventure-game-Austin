@@ -1,3 +1,125 @@
-[gd_scene format=3]
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scenes/station.gd" id="1_station"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/npc/researcher.tscn" id="3_researcher"]
+[ext_resource type="PackedScene" path="res://scenes/npc/operator.tscn" id="4_operator"]
+[ext_resource type="PackedScene" path="res://scenes/puzzle/radio_rig.tscn" id="5_radio_rig"]
+[ext_resource type="PackedScene" path="res://scenes/puzzle/archive_lock.tscn" id="6_archive_lock"]
+[ext_resource type="PackedScene" path="res://scenes/puzzle/decoder_console.tscn" id="7_decoder"]
+[ext_resource type="PackedScene" path="res://ui/dialogue_box.tscn" id="8_dialogue_box"]
+[ext_resource type="PackedScene" path="res://scenes/puzzle/clue_note_a.tscn" id="9_note_a"]
+[ext_resource type="PackedScene" path="res://scenes/puzzle/clue_note_b.tscn" id="10_note_b"]
+[ext_resource type="PackedScene" path="res://scenes/puzzle/clue_note_c.tscn" id="11_note_c"]
+[ext_resource type="PackedScene" path="res://scenes/puzzle/cipher_key_document.tscn" id="12_cipher_doc"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground"]
+size = Vector3(80, 0.2, 80)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(80, 0.2, 80)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+size = Vector3(8, 3, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall"]
+size = Vector3(8, 3, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vehicle"]
+size = Vector3(2.2, 1.6, 4.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vehicle"]
+size = Vector3(2.2, 1.6, 4.0)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_vehicle_trigger"]
+radius = 2.5
 
 [node name="Station" type="Node3D"]
+script = ExtResource("1_station")
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -0.1, 0)
+
+[node name="GroundMesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("BoxMesh_ground")
+
+[node name="GroundCollision" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("BoxShape3D_ground")
+
+[node name="ArchiveRoomWalls" type="Node3D" parent="."]
+
+[node name="NorthWall" type="StaticBody3D" parent="ArchiveRoomWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 1.5, 14)
+
+[node name="NorthWallMesh" type="MeshInstance3D" parent="ArchiveRoomWalls/NorthWall"]
+mesh = SubResource("BoxMesh_wall")
+
+[node name="NorthWallCollision" type="CollisionShape3D" parent="ArchiveRoomWalls/NorthWall"]
+shape = SubResource("BoxShape3D_wall")
+
+[node name="EastWall" type="StaticBody3D" parent="ArchiveRoomWalls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19, 1.5, 10)
+
+[node name="EastWallMesh" type="MeshInstance3D" parent="ArchiveRoomWalls/EastWall"]
+mesh = SubResource("BoxMesh_wall")
+
+[node name="EastWallCollision" type="CollisionShape3D" parent="ArchiveRoomWalls/EastWall"]
+shape = SubResource("BoxShape3D_wall")
+
+[node name="WestWall" type="StaticBody3D" parent="ArchiveRoomWalls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11, 1.5, 10)
+
+[node name="WestWallMesh" type="MeshInstance3D" parent="ArchiveRoomWalls/WestWall"]
+mesh = SubResource("BoxMesh_wall")
+
+[node name="WestWallCollision" type="CollisionShape3D" parent="ArchiveRoomWalls/WestWall"]
+shape = SubResource("BoxShape3D_wall")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+
+[node name="Researcher" parent="." instance=ExtResource("3_researcher")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -2)
+
+[node name="Operator" parent="." instance=ExtResource("4_operator")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 2)
+
+[node name="RadioRig" parent="." instance=ExtResource("5_radio_rig")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -2)
+
+[node name="ArchiveLock" parent="." instance=ExtResource("6_archive_lock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 6.5)
+
+[node name="DecoderConsole" parent="." instance=ExtResource("7_decoder")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 12)
+
+[node name="DialogueBox" parent="." instance=ExtResource("8_dialogue_box") groups=["dialogue_box"]]
+
+[node name="ClueNoteA" parent="." instance=ExtResource("9_note_a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.5, -4)
+
+[node name="ClueNoteB" parent="." instance=ExtResource("10_note_b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1.5, 4)
+
+[node name="ClueNoteC" parent="." instance=ExtResource("11_note_c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.5, -2)
+
+[node name="CipherKeyDocument" parent="." instance=ExtResource("12_cipher_doc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 1.5, 11)
+
+[node name="ExteriorYard" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15)
+
+[node name="SnowVehicle" type="StaticBody3D" parent="ExteriorYard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -3)
+
+[node name="SnowVehicleMesh" type="MeshInstance3D" parent="ExteriorYard/SnowVehicle"]
+mesh = SubResource("BoxMesh_vehicle")
+
+[node name="SnowVehicleCollision" type="CollisionShape3D" parent="ExteriorYard/SnowVehicle"]
+shape = SubResource("BoxShape3D_vehicle")
+
+[node name="VehicleTrigger" type="Area3D" parent="ExteriorYard/SnowVehicle"]
+
+[node name="VehicleTriggerCollision" type="CollisionShape3D" parent="ExteriorYard/SnowVehicle/VehicleTrigger"]
+shape = SubResource("SphereShape3D_vehicle_trigger")
