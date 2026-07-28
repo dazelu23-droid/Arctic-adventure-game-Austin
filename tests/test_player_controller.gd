@@ -13,3 +13,11 @@ func test_clamp_pitch_caps_at_positive_limit():
 func test_clamp_pitch_caps_at_negative_limit():
 	var result = PlayerControllerScript.clamp_pitch(-0.9, -0.5, 1.0)
 	assert_eq(result, -1.0, "sum below negative limit is capped at negative limit")
+
+func test_can_start_jump_only_accepts_grounded_presses() -> void:
+	assert_true(PlayerControllerScript.can_start_jump(true, true))
+	assert_false(PlayerControllerScript.can_start_jump(false, true))
+
+func test_jump_state_survives_launch_and_ends_without_boost() -> void:
+	assert_true(PlayerControllerScript.should_keep_jump_active(true, false))
+	assert_false(PlayerControllerScript.should_keep_jump_active(false, false))
