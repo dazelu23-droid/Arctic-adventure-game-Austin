@@ -13,6 +13,7 @@ radius = 2.0
 script = ExtResource("5_connector")
 
 [node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(0.01, 0, 0, 0, 0.01, 0, 0, 0, 0.01, 0, 0, 0)
 
 [node name="InteractionArea" type="Area3D" parent="."]
 script = ExtResource("2_interactable")

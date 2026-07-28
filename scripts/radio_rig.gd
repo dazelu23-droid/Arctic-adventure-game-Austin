@@ -1,7 +1,7 @@
 extends Node3D
 
 @onready var interaction_area: Area3D = $InteractionArea
-@onready var tuning_ui: Control = $TuningUI
+@onready var tuning_layer: CanvasLayer = $TuningLayer
 @onready var puzzle_logic: Node = $PuzzleLogic
 @onready var static_noise: AudioStreamPlayer3D = $StaticNoise
 
@@ -9,7 +9,7 @@ func _ready() -> void:
 	interaction_area.interacted.connect(_on_interacted)
 
 func _on_interacted() -> void:
-	tuning_ui.visible = not tuning_ui.visible
+	PuzzleUI.set_open(tuning_layer, not tuning_layer.visible, get_tree())
 
 func _on_frequency_changed(value: float) -> void:
 	puzzle_logic.set_frequency(value)

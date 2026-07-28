@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/archive_lock.gd" id="1_lock"]
 [ext_resource type="Script" path="res://scripts/interactable.gd" id="2_interactable"]
@@ -14,12 +14,21 @@ size = Vector3(1.2, 2.2, 0.15)
 [sub_resource type="SphereShape3D" id="SphereShape3D_lock"]
 radius = 2.0
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ice_door"]
+albedo_color = Color(0.65, 0.85, 0.95, 1)
+metallic = 0.15
+roughness = 0.08
+emission_enabled = true
+emission = Color(0.5, 0.75, 0.95, 1)
+emission_energy_multiplier = 0.15
+
 [node name="ArchiveLock" type="StaticBody3D"]
 script = ExtResource("1_lock")
 
 [node name="DoorMesh" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 mesh = SubResource("BoxMesh_door")
+material_override = SubResource("StandardMaterial3D_ice_door")
 
 [node name="DoorCollision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
@@ -37,25 +46,50 @@ shape = SubResource("SphereShape3D_lock")
 [node name="PuzzleLogic" type="Node" parent="."]
 script = ExtResource("4_puzzle")
 
-[node name="KeypadUI" type="Control" parent="."]
+[node name="KeypadLayer" type="CanvasLayer" parent="."]
 visible = false
-anchor_left = 0.35
-anchor_top = 0.35
-anchor_right = 0.65
-anchor_bottom = 0.55
 
-[node name="CodeInput" type="LineEdit" parent="KeypadUI"]
-anchor_left = 0.05
-anchor_top = 0.1
-anchor_right = 0.95
-anchor_bottom = 0.5
+[node name="Background" type="ColorRect" parent="KeypadLayer"]
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.05, 0.08, 0.9)
+
+[node name="Panel" type="Panel" parent="KeypadLayer"]
+anchor_left = 0.35
+anchor_top = 0.32
+anchor_right = 0.65
+anchor_bottom = 0.6
+
+[node name="TitleLabel" type="Label" parent="KeypadLayer/Panel"]
+anchor_left = 0.0
+anchor_top = 0.02
+anchor_right = 1.0
+anchor_bottom = 0.2
+text = "ARCHIVE KEYPAD"
+horizontal_alignment = 1
+
+[node name="CodeInput" type="LineEdit" parent="KeypadLayer/Panel"]
+anchor_left = 0.1
+anchor_top = 0.3
+anchor_right = 0.9
+anchor_bottom = 0.55
 max_length = 4
 
-[node name="EnterButton" type="Button" parent="KeypadUI"]
+[node name="EnterButton" type="Button" parent="KeypadLayer/Panel"]
 anchor_left = 0.3
-anchor_top = 0.6
+anchor_top = 0.62
 anchor_right = 0.7
-anchor_bottom = 0.95
+anchor_bottom = 0.85
 text = "Enter"
 
-[connection signal="pressed" from="KeypadUI/EnterButton" to="." method="_on_enter_pressed"]
+[node name="HintLabel" type="Label" parent="KeypadLayer/Panel"]
+anchor_left = 0.0
+anchor_top = 0.88
+anchor_right = 1.0
+anchor_bottom = 1.0
+text = "[E] Close"
+horizontal_alignment = 1
+
+[connection signal="pressed" from="KeypadLayer/Panel/EnterButton" to="." method="_on_enter_pressed"]

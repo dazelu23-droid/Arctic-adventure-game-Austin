@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scenes/station.gd" id="1_station"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
@@ -38,6 +38,17 @@ radius = 2.5
 mix_rate = 44100.0
 buffer_length = 0.5
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ice"]
+albedo_color = Color(0.65, 0.85, 0.95, 1)
+metallic = 0.15
+roughness = 0.08
+emission_enabled = true
+emission = Color(0.5, 0.75, 0.95, 1)
+emission_energy_multiplier = 0.15
+
+[sub_resource type="BoxMesh" id="BoxMesh_ice_floor"]
+size = Vector3(8, 0.05, 8)
+
 [node name="Station" type="Node3D"]
 script = ExtResource("1_station")
 
@@ -57,6 +68,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 1.5, 14)
 
 [node name="NorthWallMesh" type="MeshInstance3D" parent="ArchiveRoomWalls/NorthWall"]
 mesh = SubResource("BoxMesh_wall")
+material_override = SubResource("StandardMaterial3D_ice")
 
 [node name="NorthWallCollision" type="CollisionShape3D" parent="ArchiveRoomWalls/NorthWall"]
 shape = SubResource("BoxShape3D_wall")
@@ -66,6 +78,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19, 1.5, 10)
 
 [node name="EastWallMesh" type="MeshInstance3D" parent="ArchiveRoomWalls/EastWall"]
 mesh = SubResource("BoxMesh_wall")
+material_override = SubResource("StandardMaterial3D_ice")
 
 [node name="EastWallCollision" type="CollisionShape3D" parent="ArchiveRoomWalls/EastWall"]
 shape = SubResource("BoxShape3D_wall")
@@ -75,9 +88,15 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11, 1.5, 10)
 
 [node name="WestWallMesh" type="MeshInstance3D" parent="ArchiveRoomWalls/WestWall"]
 mesh = SubResource("BoxMesh_wall")
+material_override = SubResource("StandardMaterial3D_ice")
 
 [node name="WestWallCollision" type="CollisionShape3D" parent="ArchiveRoomWalls/WestWall"]
 shape = SubResource("BoxShape3D_wall")
+
+[node name="ArchiveFloorPatch" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.03, 10)
+mesh = SubResource("BoxMesh_ice_floor")
+material_override = SubResource("StandardMaterial3D_ice")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)

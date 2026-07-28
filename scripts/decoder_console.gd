@@ -4,10 +4,10 @@ const SYMBOLS := ["L", "F", "Q", "Z", "N", "V", "J"]
 const ALPHABET := "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 @onready var interaction_area: Area3D = $InteractionArea
-@onready var decoder_ui: Control = $DecoderUI
+@onready var decoder_layer: CanvasLayer = $DecoderLayer
 @onready var puzzle_logic: Node = $PuzzleLogic
-@onready var result_label: Label = $DecoderUI/ResultLabel
-@onready var picker_container: Control = $DecoderUI/PickerContainer
+@onready var result_label: Label = $DecoderLayer/Panel/ResultLabel
+@onready var picker_container: Control = $DecoderLayer/Panel/PickerContainer
 
 var pickers: Dictionary = {}
 
@@ -21,7 +21,7 @@ func _ready() -> void:
 		pickers[symbol] = picker
 
 func _on_interacted() -> void:
-	decoder_ui.visible = not decoder_ui.visible
+	PuzzleUI.set_open(decoder_layer, not decoder_layer.visible, get_tree())
 
 func _current_mapping() -> Dictionary:
 	var mapping: Dictionary = {" ": " "}
