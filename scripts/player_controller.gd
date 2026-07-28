@@ -64,8 +64,9 @@ static func clamp_pitch(current: float, delta: float, limit: float) -> float:
 static func can_start_jump(is_grounded: bool, just_pressed: bool) -> bool:
 	return is_grounded and just_pressed
 
-static func should_keep_jump_active(started_this_frame: bool, boost_remaining: bool) -> bool:
-	return started_this_frame or boost_remaining
+static func should_keep_jump_active(
+		input_is_enabled: bool, started_this_frame: bool, boost_remaining: bool) -> bool:
+	return input_is_enabled and (started_this_frame or boost_remaining)
 
 func _physics_process(delta: float) -> void:
 	if on_planet:
@@ -99,6 +100,7 @@ func _physics_process_planet(delta: float) -> void:
 	up_direction = up
 	var radial_velocity := velocity.project(up_direction)
 	if not input_enabled:
+		_jump_started = should_keep_jump_active(input_enabled, false, false)
 		velocity = radial_velocity - up_direction * planet_gravity * delta
 		move_and_slide()
 		return
@@ -120,7 +122,7 @@ func _physics_process_planet(delta: float) -> void:
 	if boost_remaining:
 		velocity += up_direction * jump_hold_acceleration * delta
 		_jump_elapsed += delta
-	_jump_started = should_keep_jump_active(jump_started_now, boost_remaining)
+	_jump_started = should_keep_jump_active(input_enabled, jump_started_now, boost_remaining)
 	velocity += -up_direction * planet_gravity * delta
 	move_and_slide()
 

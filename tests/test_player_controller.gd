@@ -19,5 +19,8 @@ func test_can_start_jump_only_accepts_grounded_presses() -> void:
 	assert_false(PlayerControllerScript.can_start_jump(false, true))
 
 func test_jump_state_survives_launch_and_ends_without_boost() -> void:
-	assert_true(PlayerControllerScript.should_keep_jump_active(true, false))
-	assert_false(PlayerControllerScript.should_keep_jump_active(false, false))
+	assert_true(PlayerControllerScript.should_keep_jump_active(true, true, false))
+	assert_false(PlayerControllerScript.should_keep_jump_active(true, false, false))
+
+func test_disabled_input_cancels_active_jump_state() -> void:
+	assert_false(PlayerControllerScript.should_keep_jump_active(false, false, true))
