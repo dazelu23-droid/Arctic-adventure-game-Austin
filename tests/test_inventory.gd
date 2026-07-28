@@ -16,6 +16,14 @@ func test_rejects_unknown_fragment() -> void:
 	assert_false(state.add_fragment("fake_fragment"))
 	assert_true(state.get_fragments().is_empty())
 
+func test_fragment_snapshot_cannot_mutate_stored_inventory() -> void:
+	state.add_fragment("radio_fragment")
+	var snapshot = state.get_fragments()
+	snapshot.clear()
+	assert_true(state.has_fragment("radio_fragment"))
+	assert_eq(state.get_fragments(), ["radio_fragment"])
+	assert_null(state.get("fragments"))
+
 func test_map_completes_once_after_all_three() -> void:
 	watch_signals(state)
 	state.add_fragment("radio_fragment")

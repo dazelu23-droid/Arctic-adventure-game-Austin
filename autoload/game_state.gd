@@ -17,7 +17,7 @@ var flags: Dictionary = {
 	"signal_decoded": false,
 	"told_by_operator_about_frequency": false,
 }
-var fragments: Array[String] = []
+var _fragments: Array[String] = []
 var _map_completion_emitted := false
 
 func set_flag(flag_name: String, value: bool = true) -> void:
@@ -28,9 +28,9 @@ func get_flag(flag_name: String) -> bool:
 	return flags.get(flag_name, false)
 
 func add_fragment(fragment_id: String) -> bool:
-	if fragment_id not in REQUIRED_FRAGMENTS or fragment_id in fragments:
+	if fragment_id not in REQUIRED_FRAGMENTS or fragment_id in _fragments:
 		return false
-	fragments.append(fragment_id)
+	_fragments.append(fragment_id)
 	fragment_added.emit(fragment_id)
 	if is_map_complete() and not _map_completion_emitted:
 		_map_completion_emitted = true
@@ -38,18 +38,18 @@ func add_fragment(fragment_id: String) -> bool:
 	return true
 
 func has_fragment(fragment_id: String) -> bool:
-	return fragment_id in fragments
+	return fragment_id in _fragments
 
 func get_fragments() -> Array[String]:
-	return fragments.duplicate()
+	return _fragments.duplicate()
 
 func is_map_complete() -> bool:
-	return fragments.size() == REQUIRED_FRAGMENTS.size()
+	return _fragments.size() == REQUIRED_FRAGMENTS.size()
 
 func reset_run() -> void:
 	for key in flags:
 		flags[key] = false
-	fragments.clear()
+	_fragments.clear()
 	_map_completion_emitted = false
 	run_reset.emit()
 
