@@ -8,9 +8,13 @@ extends Node3D
 
 func _ready() -> void:
 	interaction_area.interacted.connect(_on_interacted)
+	puzzle_logic.solved.connect(_on_solved)
 
 func _on_interacted() -> void:
 	PuzzleUI.set_open(tuning_layer, not tuning_layer.visible, get_tree())
+
+func _on_solved() -> void:
+	PuzzleUI.set_open(tuning_layer, false, get_tree())
 
 func _on_frequency_changed(value: float) -> void:
 	puzzle_logic.set_frequency(value)

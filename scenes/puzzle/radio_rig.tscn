@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/interactable.gd" id="1_interactable"]
 [ext_resource type="PackedScene" path="res://ui/interact_prompt.tscn" id="2_prompt"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/radio_rig.gd" id="4_rig"]
 [ext_resource type="Script" path="res://scripts/radio_knob.gd" id="5_knob"]
 [ext_resource type="Script" path="res://scripts/oscilloscope.gd" id="6_scope"]
+[ext_resource type="Script" path="res://scripts/puzzle_reward.gd" id="7_reward"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_radio"]
 radius = 2.5
@@ -58,6 +59,11 @@ shape = SubResource("SphereShape3D_radio")
 
 [node name="PuzzleLogic" type="Node" parent="."]
 script = ExtResource("3_puzzle")
+
+[node name="PuzzleReward" type="Node" parent="."]
+script = ExtResource("7_reward")
+fragment_id = "radio_fragment"
+puzzle_logic_path = NodePath("../PuzzleLogic")
 
 [node name="TuningLayer" type="CanvasLayer" parent="."]
 visible = false

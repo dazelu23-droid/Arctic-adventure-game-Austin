@@ -1,9 +1,10 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/archive_lock.gd" id="1_lock"]
 [ext_resource type="Script" path="res://scripts/interactable.gd" id="2_interactable"]
 [ext_resource type="PackedScene" path="res://ui/interact_prompt.tscn" id="3_prompt"]
 [ext_resource type="Script" path="res://scripts/archive_puzzle.gd" id="4_puzzle"]
+[ext_resource type="Script" path="res://scripts/puzzle_reward.gd" id="5_reward"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_door"]
 size = Vector3(1.2, 2.2, 0.15)
@@ -45,6 +46,11 @@ shape = SubResource("SphereShape3D_lock")
 
 [node name="PuzzleLogic" type="Node" parent="."]
 script = ExtResource("4_puzzle")
+
+[node name="PuzzleReward" type="Node" parent="."]
+script = ExtResource("5_reward")
+fragment_id = "archive_fragment"
+puzzle_logic_path = NodePath("../PuzzleLogic")
 
 [node name="KeypadLayer" type="CanvasLayer" parent="."]
 visible = false

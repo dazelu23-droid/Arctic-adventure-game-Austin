@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/decoder_console.gd" id="1_console"]
 [ext_resource type="Script" path="res://scripts/interactable.gd" id="2_interactable"]
 [ext_resource type="PackedScene" path="res://ui/interact_prompt.tscn" id="3_prompt"]
 [ext_resource type="Script" path="res://scripts/decode_puzzle.gd" id="4_puzzle"]
+[ext_resource type="Script" path="res://scripts/puzzle_reward.gd" id="5_reward"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_console"]
 size = Vector3(0.8, 1.0, 0.5)
@@ -29,6 +30,11 @@ shape = SubResource("SphereShape3D_console")
 
 [node name="PuzzleLogic" type="Node" parent="."]
 script = ExtResource("4_puzzle")
+
+[node name="PuzzleReward" type="Node" parent="."]
+script = ExtResource("5_reward")
+fragment_id = "decoder_fragment"
+puzzle_logic_path = NodePath("../PuzzleLogic")
 
 [node name="DecoderLayer" type="CanvasLayer" parent="."]
 visible = false
