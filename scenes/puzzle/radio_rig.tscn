@@ -1,9 +1,11 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/interactable.gd" id="1_interactable"]
 [ext_resource type="PackedScene" path="res://ui/interact_prompt.tscn" id="2_prompt"]
 [ext_resource type="Script" path="res://scripts/radio_puzzle.gd" id="3_puzzle"]
 [ext_resource type="Script" path="res://scripts/radio_rig.gd" id="4_rig"]
+[ext_resource type="Script" path="res://scripts/radio_knob.gd" id="5_knob"]
+[ext_resource type="Script" path="res://scripts/oscilloscope.gd" id="6_scope"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_radio"]
 radius = 2.5
@@ -19,6 +21,20 @@ height = 0.1
 [sub_resource type="AudioStreamGenerator" id="AudioStreamGenerator_static"]
 mix_rate = 44100.0
 buffer_length = 0.5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.03, 0.1, 0.16, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.3, 0.95, 1.0, 1.0)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+shadow_color = Color(0.2, 0.85, 1.0, 0.45)
+shadow_size = 16
 
 [node name="RadioRig" type="Node3D"]
 script = ExtResource("4_rig")
@@ -51,50 +67,61 @@ anchor_left = 0.0
 anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.03, 0.05, 0.08, 0.9)
+color = Color(0.05, 0.0, 0.14, 0.95)
 
 [node name="Panel" type="Panel" parent="TuningLayer"]
-anchor_left = 0.3
-anchor_top = 0.3
-anchor_right = 0.7
-anchor_bottom = 0.65
+anchor_left = 0.25
+anchor_top = 0.15
+anchor_right = 0.75
+anchor_bottom = 0.85
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="TitleLabel" type="Label" parent="TuningLayer/Panel"]
 anchor_left = 0.0
 anchor_top = 0.02
 anchor_right = 1.0
-anchor_bottom = 0.18
+anchor_bottom = 0.12
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.35, 0.95, 1.0, 1.0)
 text = "RADIO TUNING"
 horizontal_alignment = 1
 
-[node name="FrequencySlider" type="HSlider" parent="TuningLayer/Panel"]
+[node name="Oscilloscope" type="Control" parent="TuningLayer/Panel"]
+script = ExtResource("6_scope")
 anchor_left = 0.08
-anchor_top = 0.35
+anchor_top = 0.15
 anchor_right = 0.92
-anchor_bottom = 0.5
+anchor_bottom = 0.42
+
+[node name="FrequencyKnob" type="Control" parent="TuningLayer/Panel"]
+script = ExtResource("5_knob")
+anchor_left = 0.35
+anchor_top = 0.48
+anchor_right = 0.65
+anchor_bottom = 0.82
 min_value = 0.0
 max_value = 100.0
-step = 0.1
-
-[node name="LockInButton" type="Button" parent="TuningLayer/Panel"]
-anchor_left = 0.35
-anchor_top = 0.62
-anchor_right = 0.65
-anchor_bottom = 0.85
-text = "Lock In"
 
 [node name="HintLabel" type="Label" parent="TuningLayer/Panel"]
 anchor_left = 0.0
-anchor_top = 0.88
+anchor_top = 0.87
 anchor_right = 1.0
-anchor_bottom = 1.0
-text = "[E] Close"
+anchor_bottom = 0.95
+theme_override_colors/font_color = Color(1.0, 0.75, 0.2, 1.0)
+text = "Drag the knob to tune  |  [E] Close"
 horizontal_alignment = 1
+
+[node name="LockInButton" type="Button" parent="TuningLayer/Panel"]
+anchor_left = 0.35
+anchor_top = 0.95
+anchor_right = 0.65
+anchor_bottom = 1.0
+text = "Lock In"
 
 [node name="StaticNoise" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 stream = SubResource("AudioStreamGenerator_static")
 autoplay = true
 
-[connection signal="value_changed" from="TuningLayer/Panel/FrequencySlider" to="." method="_on_frequency_changed"]
+[connection signal="value_changed" from="TuningLayer/Panel/FrequencyKnob" to="." method="_on_frequency_changed"]
 [connection signal="pressed" from="TuningLayer/Panel/LockInButton" to="PuzzleLogic" method="lock_in"]
