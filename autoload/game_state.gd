@@ -17,7 +17,13 @@ var flags: Dictionary = {
 	"signal_decoded": false,
 	"told_by_operator_about_frequency": false,
 }
-var _fragments: Array[String] = []
+var fragments: Array[String]:
+	get:
+		return get_fragments()
+
+var _radio_fragment_collected := false
+var _archive_fragment_collected := false
+var _decoder_fragment_collected := false
 var _map_completion_emitted := false
 
 func set_flag(flag_name: String, value: bool = true) -> void:
@@ -28,9 +34,9 @@ func get_flag(flag_name: String) -> bool:
 	return flags.get(flag_name, false)
 
 func add_fragment(fragment_id: String) -> bool:
-	if fragment_id not in REQUIRED_FRAGMENTS or fragment_id in _fragments:
+	if fragment_id not in REQUIRED_FRAGMENTS or has_fragment(fragment_id):
 		return false
-	_fragments.append(fragment_id)
+	_set_fragment_collected(fragment_id)
 	fragment_added.emit(fragment_id)
 	if is_map_complete() and not _map_completion_emitted:
 		_map_completion_emitted = true
@@ -38,20 +44,42 @@ func add_fragment(fragment_id: String) -> bool:
 	return true
 
 func has_fragment(fragment_id: String) -> bool:
-	return fragment_id in _fragments
+	match fragment_id:
+		"radio_fragment":
+			return _radio_fragment_collected
+		"archive_fragment":
+			return _archive_fragment_collected
+		"decoder_fragment":
+			return _decoder_fragment_collected
+	return false
 
 func get_fragments() -> Array[String]:
-	return _fragments.duplicate()
+	var collected_fragments: Array[String] = []
+	for fragment_id in REQUIRED_FRAGMENTS:
+		if has_fragment(fragment_id):
+			collected_fragments.append(fragment_id)
+	return collected_fragments
 
 func is_map_complete() -> bool:
-	return _fragments.size() == REQUIRED_FRAGMENTS.size()
+	return _radio_fragment_collected and _archive_fragment_collected and _decoder_fragment_collected
 
 func reset_run() -> void:
 	for key in flags:
 		flags[key] = false
-	_fragments.clear()
+	_radio_fragment_collected = false
+	_archive_fragment_collected = false
+	_decoder_fragment_collected = false
 	_map_completion_emitted = false
 	run_reset.emit()
+
+func _set_fragment_collected(fragment_id: String) -> void:
+	match fragment_id:
+		"radio_fragment":
+			_radio_fragment_collected = true
+		"archive_fragment":
+			_archive_fragment_collected = true
+		"decoder_fragment":
+			_decoder_fragment_collected = true
 
 func facts_summary() -> String:
 	var known: Array[String] = []
