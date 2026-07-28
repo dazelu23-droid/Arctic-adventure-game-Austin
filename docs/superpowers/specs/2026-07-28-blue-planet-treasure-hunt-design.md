@@ -3,9 +3,10 @@
 ## Goal
 
 Transform the current flat arctic station game into a compact first-person
-planet-exploration game. The astronaut can run continuously around the downloaded
-blue planet without falling off, solve three simplified puzzle landmarks, collect
-three missing treasure-map fragments, and use a compass to find hidden treasure.
+planet-exploration game. The astronaut can run and jump continuously around the
+downloaded blue planet without falling off, solve three simplified puzzle
+landmarks, collect three missing treasure-map fragments, and use a compass to
+find hidden treasure.
 
 ## Core Player Loop
 
@@ -34,7 +35,15 @@ their orientation smoothly follows the surface. Movement is projected onto the
 local tangent plane so forward, backward, and strafing work at every latitude.
 The controller maintains a stable surface distance, preventing accumulated
 physics error from launching the player or allowing them to pass through the
-planet. There are no world edges and no jump or falling-off mechanic.
+planet. There are no world edges.
+
+Space controls a variable-height radial jump. Pressing Space while grounded
+applies an outward launch impulse for a short hop. Continuing to hold Space
+briefly sustains additional outward acceleration, producing a higher jump up to a
+fixed hold-time limit. Releasing Space ends the boost immediately. Radial gravity
+then returns the astronaut to the surface, and jumping cannot be restarted until
+the astronaut is grounded again. The player remains aligned to the planet during
+the complete airborne arc.
 
 The main scene contains:
 
@@ -109,7 +118,8 @@ offers replay/restart and quit controls.
 - `PlanetWorld`: owns the planet center/radius, landmark placement, treasure
   placement, and player spawn.
 - `PlayerController`: applies radial gravity, surface alignment, tangent-plane
-  movement, and surface-distance correction.
+  movement, variable-height jumping, grounded detection, and surface-distance
+  correction.
 - `Inventory`: stores unique fragment IDs and announces changes/map completion.
 - `PuzzleReward`: connects a puzzle's solved signal to its one-time fragment
   reward.
@@ -152,6 +162,8 @@ Automated tests cover:
 - Compass tangent projection at several positions around the sphere.
 - Radial up-vector and tangent movement calculations.
 - Surface-distance correction for positions inside and outside the safe band.
+- Short-hop versus held-jump impulse behavior and the maximum hold-time limit.
+- Jump rejection while airborne.
 - One-time puzzle reward behavior.
 - Treasure remaining unavailable before map completion.
 
@@ -163,6 +175,9 @@ Manual acceptance requires:
 - The blue planet is the playable world.
 - The astronaut can run over the poles and around the entire planet without
   falling off, flipping unexpectedly, or losing camera control.
+- Tapping Space produces a short jump, holding Space produces a visibly higher
+  jump, and releasing Space early shortens the jump.
+- The astronaut lands back on the planet and cannot jump repeatedly in midair.
 - All three landmarks are discoverable and solvable without NPC dialogue.
 - Each puzzle fills exactly one hotbar slot.
 - The inventory shows all collected fragments.
