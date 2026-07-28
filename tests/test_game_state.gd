@@ -27,3 +27,13 @@ func test_set_flag_emits_signal():
 	watch_signals(gs)
 	gs.set_flag("archive_unlocked", true)
 	assert_signal_emitted_with_parameters(gs, "flag_changed", ["archive_unlocked", true])
+
+func test_reset_run_clears_puzzle_flags():
+	var gs = autofree(GameStateScript.new())
+	gs.set_flag("radio_tuned", true)
+	gs.set_flag("archive_unlocked", true)
+	gs.set_flag("signal_decoded", true)
+	gs.reset_run()
+	assert_false(gs.get_flag("radio_tuned"))
+	assert_false(gs.get_flag("archive_unlocked"))
+	assert_false(gs.get_flag("signal_decoded"))

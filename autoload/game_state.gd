@@ -1,6 +1,15 @@
 extends Node
 
 signal flag_changed(flag_name: String, value: bool)
+signal fragment_added(fragment_id: String)
+signal map_completed
+signal run_reset
+
+const REQUIRED_FRAGMENTS: Array[String] = [
+	"radio_fragment",
+	"archive_fragment",
+	"decoder_fragment",
+]
 
 var flags: Dictionary = {
 	"radio_tuned": false,
@@ -8,6 +17,8 @@ var flags: Dictionary = {
 	"signal_decoded": false,
 	"told_by_operator_about_frequency": false,
 }
+var fragments: Array[String] = []
+var _map_completion_emitted := false
 
 func set_flag(flag_name: String, value: bool = true) -> void:
 	flags[flag_name] = value
@@ -15,6 +26,32 @@ func set_flag(flag_name: String, value: bool = true) -> void:
 
 func get_flag(flag_name: String) -> bool:
 	return flags.get(flag_name, false)
+
+func add_fragment(fragment_id: String) -> bool:
+	if fragment_id not in REQUIRED_FRAGMENTS or fragment_id in fragments:
+		return false
+	fragments.append(fragment_id)
+	fragment_added.emit(fragment_id)
+	if is_map_complete() and not _map_completion_emitted:
+		_map_completion_emitted = true
+		map_completed.emit()
+	return true
+
+func has_fragment(fragment_id: String) -> bool:
+	return fragment_id in fragments
+
+func get_fragments() -> Array[String]:
+	return fragments.duplicate()
+
+func is_map_complete() -> bool:
+	return fragments.size() == REQUIRED_FRAGMENTS.size()
+
+func reset_run() -> void:
+	for key in flags:
+		flags[key] = false
+	fragments.clear()
+	_map_completion_emitted = false
+	run_reset.emit()
 
 func facts_summary() -> String:
 	var known: Array[String] = []
